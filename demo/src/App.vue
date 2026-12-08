@@ -5,10 +5,12 @@ import TripForm from './TripForm.vue'
 import Wardrobe from './Wardrobe.vue'
 import Pack from './Pack.vue'
 import Art from './Art.vue'
+import Account from './Account.vue'
 import {blankTrip,samplePrompt,sampleTrip,savedJacket,uid,type Item,type Trip} from './model'
 import {parseTrip} from './ai'
 import {getWeather,searchPlaces} from './weather'
 import {drop,load,save} from './store'
+import {accountsEnabled,deleteItems,fetchCloset,onUserChange,upsertItems,type User} from './cloud'
 
 // ?demo keeps the original offline walkthrough: any trip text opens the sample wedding and nothing is saved.
 const demoOnly=new URLSearchParams(location.search).has('demo')
@@ -25,6 +27,33 @@ if(restored?.trip){trip.value=restored.trip;answers.value=restored.answers??{};p
  items.value=closet.value.filter(i=>restored.itemIds?.includes(i.id));step.value=Math.min(3,Math.max(0,restored.step|0))}
 watch([step,trip,answers,items,packed],()=>{if(persist.value&&trip.value)save(SESSION,{step:step.value,trip:trip.value,answers:answers.value,itemIds:items.value.map(i=>i.id),packed:packed.value})},{deep:true})
 watch(closet,v=>{if(!demoOnly)save(CLOSET,v)},{deep:true})
+
+// Accounts: the closet is cached on the device and mirrored to the signed-in user's rows.
+const showAccount=ref(false),user=ref<User|null>(null),sync=ref<''|'syncing'|'error'>('')
+let synced=new Map<string,string>(),attached=false,pushing=false
+const fingerprint=(i:Item)=>JSON.stringify([i.name,i.category,i.photo??null])
+async function pushChanges(){const u=user.value;if(!u||!attached||pushing)return
+ const now=new Map(closet.value.map(i=>[i.id,i]))
+ const changed=closet.value.filter(i=>synced.get(i.id)!==fingerprint(i)),removed=[...synced.keys()].filter(id=>!now.has(id))
+ if(!changed.length&&!removed.length){if(sync.value!=='syncing')sync.value='';return}
+ pushing=true;sync.value='syncing'
+ try{if(changed.length)await upsertItems(u.id,changed);if(removed.length)await deleteItems(u.id,removed)
+  changed.forEach(i=>synced.set(i.id,fingerprint(i)));removed.forEach(id=>synced.delete(id));sync.value=''}
+ catch{sync.value='error'}
+ finally{pushing=false}
+ const ids=new Set(closet.value.map(i=>i.id))
+ if(sync.value===''&&(closet.value.some(i=>synced.get(i.id)!==fingerprint(i))||[...synced.keys()].some(id=>!ids.has(id))))pushChanges()}
+async function attach(u:User){user.value=u;attached=false;sync.value='syncing'
+ try{const remote=await fetchCloset();if(user.value?.id!==u.id)return
+  synced=new Map(remote.map(i=>[i.id,fingerprint(i)]))
+  const byId=new Map(remote.map(i=>[i.id,i]));for(const i of closet.value)if(!byId.has(i.id))byId.set(i.id,i)
+  closet.value=[...byId.values()];attached=true;sync.value='';pushChanges()}
+ catch{if(user.value?.id===u.id)sync.value='error'}}
+function detach(){user.value=null;attached=false;synced=new Map();sync.value=''
+ closet.value=[];if(mode.value==='real')reset()}
+if(accountsEnabled&&!demoOnly){onUserChange(u=>{if(u&&u.id!==user.value?.id)attach(u);else if(!u&&user.value)detach()})
+ window.addEventListener('online',()=>{if(user.value&&!attached)attach(user.value);else pushChanges()})}
+watch(closet,()=>pushChanges(),{deep:true})
 
 if(trip.value&&!trip.value.destination)tripView.value='form'
 if(trip.value&&trip.value.weather==null)queueMicrotask(()=>loadWeather())
@@ -57,12 +86,14 @@ function reset(){if(persist.value)drop(SESSION);step.value=0;draft.value='';trip
 function update(next:Item[]){items.value=next;packed.value=packed.value.filter(id=>next.some(i=>i.id===id))
  if(mode.value==='real'){const byId=new Map(closet.value.map(i=>[i.id,i]));for(const i of next)byId.set(i.id,i);closet.value=[...byId.values()]}}
 function forget(id:string){closet.value=closet.value.filter(i=>i.id!==id);update(items.value.filter(i=>i.id!==id))}
-function back(){if(step.value===1&&tripView.value==='form'&&trip.value?.destination)tripView.value='card';else step.value--}
+function back(){if(showAccount.value){showAccount.value=false;return}
+ if(step.value===1&&tripView.value==='form'&&trip.value?.destination)tripView.value='card';else step.value--}
 </script>
 <template><main class="phone">
-<header><button v-if="step" class="icon" aria-label="Previous step" @click="back">‹</button><span v-else class="brandmark">✳</span><b class="brand">Closet<span>IQ</span></b><button v-if="step" class="reset" @click="reset">Start over</button><span v-else-if="demoOnly" class="demo">Offline demo</span></header>
+<header><button v-if="step" class="icon" aria-label="Previous step" @click="back">‹</button><span v-else class="brandmark">✳</span><b class="brand">Closet<span>IQ</span></b><button v-if="!demoOnly" class="account" :class="{signedin:user}" :aria-label="user?'Account: '+user.email:'Sign in'" @click="showAccount=!showAccount">{{ user?user.email.slice(0,1).toUpperCase():'Sign in' }}</button><button v-if="step" class="reset" @click="reset">Start over</button><span v-else-if="demoOnly" class="demo">Offline demo</span></header>
 <div class="progress" aria-label="Trip progress"><i v-for="n in 4" :class="{active:n<=step+1}"></i></div>
-<template v-if="!step"><section class="content greeting"><div class="heroart"><Art kind="bag"/></div><small class="kicker">TRIP CHAT</small><h1>Where to?</h1><div class="bubble">Tell me where you’re headed and what’s on your calendar. Let’s pack for it.</div>
+<Account v-if="showAccount" :user="user" :sync="sync" :count="closet.length" @close="showAccount=false"/>
+<template v-else-if="!step"><section class="content greeting"><div class="heroart"><Art kind="bag"/></div><small class="kicker">TRIP CHAT</small><h1>Where to?</h1><div class="bubble">Tell me where you’re headed and what’s on your calendar. Let’s pack for it.</div>
 <button class="suggestion" @click="demoOnly?send(samplePrompt):startSample()"><small>TRY THIS TRIP <span>↗</span></small>{{ samplePrompt }}</button></section>
 <form class="foot" @submit.prevent="send(draft)"><label class="composer"><textarea aria-label="Describe your trip" rows="1" placeholder="Describe your trip…" v-model="draft" :disabled="!!busy" @keydown.enter.exact.prevent="send(draft)"></textarea><button aria-label="Send trip" :disabled="!draft.trim()||!!busy">↑</button></label>
 <small v-if="demoOnly" class="note">Demo itinerary · New York wedding weekend</small><small v-else-if="busy" class="note" role="status">{{ busy }}</small><button v-else type="button" class="textbtn note" @click="startForm()">Plan with a form instead</button></form></template>

@@ -44,6 +44,17 @@ npm run dev                  # http://localhost:5173
 
 The key stays on the server: the browser calls `/api/trip` and `/api/clothes`, and the dev server forwards them to OpenAI (`server/openai.ts`). Without a key, or in the offline HTML file, the app falls back to the form and to manual naming. Set `OPENAI_MODEL` in `.env.local` to use a different model (default `gpt-4.1-mini`).
 
+### Accounts (optional)
+
+Signing in saves the closet to an account, so it opens on any phone or computer. Without accounts configured, the app keeps working and saves on the device only.
+
+1. Create a free project at [supabase.com](https://supabase.com).
+2. In the project, open **SQL Editor**, paste `demo/supabase/schema.sql`, and run it. It creates the `closet_items` table with row-level security, so each user can read and change only their own clothes.
+3. Under **Authentication → Sign In / Providers → Email**, choose whether new users must confirm their email.
+4. Copy **Project URL** and the **anon public** key from **Project Settings → API** into `demo/.env.local` as `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY`, then restart `npm run dev`. On Vercel, add the same two variables.
+
+Clothes already on the device move into the account at first sign-in. Signing out removes the closet and current trip from the device.
+
 ### Deploy
 
 Import the repository into [Vercel](https://vercel.com) with **Root Directory** `demo` (it detects Vite), then add `OPENAI_API_KEY` under Settings → Environment Variables. The functions in `demo/api/` serve the AI endpoints.

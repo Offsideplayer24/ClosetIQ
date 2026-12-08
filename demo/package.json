@@ -9,6 +9,7 @@
     "postbuild": "node scripts/offline.mjs"
   },
   "dependencies": {
+    "@supabase/supabase-js": "^2.120.0",
     "vue": "^3.5.0"
   },
   "devDependencies": {
