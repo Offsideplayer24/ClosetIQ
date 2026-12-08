@@ -6,7 +6,8 @@ import Wardrobe from './Wardrobe.vue'
 import Pack from './Pack.vue'
 import Art from './Art.vue'
 import {blankTrip,samplePrompt,sampleTrip,savedJacket,uid,type Item,type Trip} from './model'
-import {getWeather} from './weather'
+import {parseTrip} from './ai'
+import {getWeather,searchPlaces} from './weather'
 import {drop,load,save} from './store'
 
 // ?demo keeps the original offline walkthrough: any trip text opens the sample wedding and nothing is saved.
@@ -39,7 +40,16 @@ function startSample(){mode.value='sample';clearTrip();sampleCloset.value=[saved
 function startForm(note=''){mode.value='real';clearTrip();trip.value=blankTrip();formNote.value=note;tripView.value='form';step.value=1}
 async function send(text:string){text=text.trim();if(!text||busy.value)return
  if(demoOnly){draft.value=text;startSample();return}
- draft.value='';startForm('Add your destination, dates and events below.')}
+ busy.value='Reading your trip…'
+ const parsed=await parseTrip(text)
+ if(!parsed){busy.value='';startForm('We couldn’t read that automatically. Add the details below.');return}
+ let place
+ try{place=(await searchPlaces(parsed.destination))[0]}catch{/* offline */}
+ busy.value=''
+ mode.value='real';clearTrip()
+ trip.value={...parsed,place,destination:place?.name??parsed.destination,events:parsed.events.map(e=>({...e,id:uid()}))}
+ draft.value='';step.value=1
+ if(place){tripView.value='card';loadWeather()}else{tripView.value='form';formNote.value='Check the destination, then save.'}}
 function saveTrip(t:Trip){const keep=new Set(t.events.map(e=>e.id))
  answers.value=Object.fromEntries(Object.entries(answers.value).filter(([id])=>keep.has(id)))
  trip.value=t;tripView.value='card';formNote.value='';loadWeather()}

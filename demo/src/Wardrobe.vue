@@ -3,6 +3,7 @@ import {ref,computed} from 'vue'
 import Art from './Art.vue'
 import samplePhoto from './sample.jpg?inline'
 import {categories,sampleItems,uid,type Item} from './model'
+import {recognizeClothes} from './ai'
 import {shrink} from './store'
 const props=defineProps<{items:Item[],saved:Item[],sample:boolean}>(),emit=defineEmits<{update:[Item[]],forget:[string],next:[]}>()
 const view=ref<'list'|'photo'|'edit'|'saved'>('list'),fromPhoto=ref(false)
@@ -20,13 +21,15 @@ function openSample(){photo.value=samplePhoto;photoAlt.value='A sage T-shirt and
 async function upload(ev:Event){const input=ev.target as HTMLInputElement,file=input.files?.[0];input.value='';uploadError.value='';if(!file)return
  let big:string,thumb:string
  try{[big,thumb]=await Promise.all([shrink(file,1024),shrink(file,160,.7)])}catch{uploadError.value='That file could not be opened as a photo. Try a JPEG or PNG.';return}
- photo.value=big;photoAlt.value='Your uploaded photo';view.value='photo'
- drafts.value=[{id:uid(),name:'',category:'shirt',photo:thumb}];status.value='Tap the item to name it and pick its category.'}
+ photo.value=big;photoAlt.value='Your uploaded photo';drafts.value=[];view.value='photo';reading.value=true;status.value='Recognizing clothes…'
+ const found=await recognizeClothes(big);reading.value=false
+ drafts.value=found?.length?found.map(f=>({id:uid(),name:f.name,category:f.category,photo:thumb})):[{id:uid(),name:'',category:'shirt',photo:thumb}]
+ status.value=found?.length?'Recognized · Tap an item to fix its name or category.':found?'No clothes recognized · Tap the item to name it.':'Automatic recognition is unavailable · Tap the item to name it.'}
 </script>
 <template><section class="content"><small class="kicker">TRAVEL WARDROBE</small><h1>{{ {list:'Your clothes.',photo:'Photo review.',edit:'Item details.',saved:'Saved clothes.'}[view] }}</h1>
 <template v-if="view==='list'"><p class="subtext">Start with the pieces you might bring.</p>
 <button v-if="sample" class="photoentry" @click="openSample"><img :src="samplePhoto" alt=""><span><b>Use sample photo</b><small>T-shirt & trousers</small></span><i>↗</i></button>
-<label v-else class="photoentry upload"><input type="file" accept="image/*" @change="upload"><span class="camera" aria-hidden="true">📷</span><span><b>Take or upload a photo</b><small>Keep a picture of each piece</small></span><i>↗</i></label>
+<label v-else class="photoentry upload"><input type="file" accept="image/*" @change="upload"><span class="camera" aria-hidden="true">📷</span><span><b>Take or upload a photo</b><small>We’ll suggest names and categories</small></span><i>↗</i></label>
 <p v-if="uploadError" class="error" role="alert">{{ uploadError }}</p><div class="pair"><button @click="edit()">＋ Add manually</button><button @click="view='saved'">Saved clothes</button></div>
 <h3 class="sectitle">Trip candidates <small>{{ items.length }}</small></h3><p v-if="!items.length" class="hint">Confirmed items will appear here.</p><button class="row" v-for="i in items" :key="i.id" @click="edit(i)"><img v-if="i.photo" class="thumb" :src="i.photo" alt=""><Art v-else :kind="i.category"/><b>{{ i.name }}</b><small>Edit</small></button></template>
 <template v-else-if="view==='photo'"><img class="reviewphoto" :src="photo" :alt="photoAlt"><p class="subtext" aria-live="polite">{{ status }}</p><button class="row" v-for="i in pending" :key="i.id" @click="edit(i,true)"><Art :kind="i.category"/><b>{{ i.name||'Unnamed item' }}</b><small>Edit</small></button><p v-if="!pending.length&&!reading">{{ sample?'Both photo items are already added.':'All items from this photo are added.' }}</p></template>
