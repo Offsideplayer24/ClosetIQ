@@ -6,12 +6,17 @@ create table if not exists public.closet_items (
   user_id    uuid        not null default auth.uid() references auth.users (id) on delete cascade,
   id         text        not null check (char_length(id) between 1 and 64),
   name       text        not null check (char_length(name) between 1 and 60),
-  category   text        not null check (category in ('tee','shirt','trousers','shorts','formal','jacket','coat','active','swim')),
+  category   text        not null check (category in ('tee','shirt','trousers','shorts','formal','jacket','coat','active','swim','sleep')),
   photo      text        check (photo is null or (char_length(photo) <= 60000 and photo like 'data:image/%')),
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
   primary key (user_id, id)
 );
+
+-- Re-running this file updates the category list on an existing table.
+alter table public.closet_items drop constraint if exists closet_items_category_check;
+alter table public.closet_items add constraint closet_items_category_check
+  check (category in ('tee','shirt','trousers','shorts','formal','jacket','coat','active','swim','sleep'));
 
 alter table public.closet_items enable row level security;
 

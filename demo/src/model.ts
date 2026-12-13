@@ -2,7 +2,7 @@ export const samplePrompt = "I’m going to a friend’s wedding in New York, Fr
 
 export const categories = {
   tee: 'T-shirt', shirt: 'Dress shirt', trousers: 'Trousers', shorts: 'Shorts', formal: 'Formal outfit',
-  jacket: 'Light jacket', coat: 'Warm coat', active: 'Activewear', swim: 'Swimwear',
+  jacket: 'Light jacket', coat: 'Warm coat', active: 'Activewear', swim: 'Swimwear', sleep: 'Sleepwear',
 } as const
 export type Category = keyof typeof categories
 export const isCategory = (v: unknown): v is Category => typeof v === 'string' && v in categories
@@ -21,7 +21,7 @@ export type Place = { name: string, country?: string, admin1?: string, lat: numb
 export type Weather = { max: number, min: number, rain: number, code: number, source: 'forecast' | 'typical' | 'sample' }
 /** weather: undefined = still loading, null = unavailable */
 export type Trip = { destination: string, place?: Place, start: string, end: string, title: string, events: TripEvent[], weather?: Weather | null }
-export type Occasion = { title: string, label: string, needs: Category[] }
+export type Occasion = { title: string, label: string, needs: Category[], dates: string[] }
 
 export const MAX_NIGHTS = 30
 const pad = (n: number) => String(n).padStart(2, '0')
@@ -57,26 +57,36 @@ const dressNeeds = (d: DressCode, w?: Weather | null): Category[] => ({
   'business-formal': ['formal'], formal: ['formal'], active: ['active'], beach: ['swim', 'shorts'],
 } as Record<DressCode, Category[]>)[d]
 
-/** Turns a trip into occasions and picks one owned piece per needed category, so a garment is counted once. */
+/** Tops and activewear get a fresh piece for each day they're worn (up to a week); everything else is reused. */
+export const perDay: Category[] = ['tee', 'shirt', 'active']
+export const MAX_FRESH = 7
+
+/** Turns a trip into occasions and picks one owned piece per needed category, with how many of it to pack. */
 export function plan(trip: Trip, items: Item[], answers: Record<string, boolean>) {
-  const w = trip.weather
-  const ends = trip.start === trip.end ? dayLabel(trip, trip.start) : `${dayLabel(trip, trip.start)} & ${dayLabel(trip, trip.end)}`
-  const occasions: Occasion[] = [{ title: 'Travel days', label: `${ends} · Casual`, needs: casualNeeds(w) }]
+  const w = trip.weather, nights = nightsBetween(trip.start, trip.end)
+  const travel = (title: string, date: string): Occasion => ({ title, label: `${dayLabel(trip, date, true)} · Casual`, needs: casualNeeds(w), dates: [date] })
+  const occasions: Occasion[] = [trip.start === trip.end ? travel('Travel day', trip.start) : travel('Departure day', trip.start)]
   for (const e of [...trip.events].sort((a, b) => a.date.localeCompare(b.date)))
-    if (!e.optional || answers[e.id]) occasions.push({ title: e.title, label: `${dayLabel(trip, e.date, true)} · ${dressCodes[e.dress]}`, needs: dressNeeds(e.dress, w) })
-  if (w && w.min < 5) occasions.push({ title: 'Cold days', label: `Warm layer · ${w.min}°C`, needs: ['coat'] })
-  else if (w && w.min < 15) occasions.push({ title: 'Cool evenings', label: `Optional layer · ${w.min}°C`, needs: ['jacket'] })
-  const selections = new Map<Category, Item>()
+    if (!e.optional || answers[e.id]) occasions.push({ title: e.title, label: `${dayLabel(trip, e.date, true)} · ${dressCodes[e.dress]}`, needs: dressNeeds(e.dress, w), dates: [e.date] })
+  const free = tripDays(trip).slice(1, -1).filter(d => !trip.events.some(e => e.date === d && (!e.optional || answers[e.id])))
+  if (free.length) occasions.push({ title: free.length === 1 ? 'Free day' : 'Free days', label: `${free.length === 1 ? dayLabel(trip, free[0], true) : `${free.length} days`} · Casual`, needs: casualNeeds(w), dates: free })
+  if (trip.start !== trip.end) occasions.push(travel('Return day', trip.end))
+  if (nights > 0) occasions.push({ title: 'Nights', label: `${nights === 1 ? '1 night' : `${nights} nights`} · Sleepwear`, needs: ['sleep'], dates: [] })
+  if (w && w.min < 5) occasions.push({ title: 'Cold days', label: `Warm layer · ${w.min}°C`, needs: ['coat'], dates: [] })
+  else if (w && w.min < 15) occasions.push({ title: 'Cool evenings', label: `Optional layer · ${w.min}°C`, needs: ['jacket'], dates: [] })
+  const counts = new Map<Category, number>(), selections = new Map<Category, Item>()
   for (const occasion of occasions) for (const category of occasion.needs) {
+    const days = new Set(occasions.filter(o => o.needs.includes(category)).flatMap(o => o.dates)).size
+    counts.set(category, perDay.includes(category) ? Math.min(MAX_FRESH, Math.max(1, days)) : 1)
     const item = items.find(i => i.category === category)
     if (item) selections.set(category, item)
   }
-  return { occasions, selections }
+  return { occasions, counts, selections }
 }
 
 export const caseLabel = (pieces: number, formalNeeded: boolean, formalPacked: boolean) =>
   !pieces ? 'Empty case' : formalNeeded && !formalPacked ? 'Estimate pending formalwear'
-    : pieces <= 3 ? 'Room to spare' : pieces <= 6 ? (formalPacked ? 'Snug with formalwear' : 'Snug') : 'Too full for a cabin case'
+    : pieces <= 4 ? 'Room to spare' : pieces <= 8 ? (formalPacked ? 'Snug with formalwear' : 'Snug') : 'Too full for a cabin case'
 
 // Sample wedding weekend: a fixed, offline scenario used for the walkthrough and usability tests.
 export const sampleItems: Item[] = [{ id: 'photo-tee', name: 'Sage T-shirt', category: 'tee' }, { id: 'photo-trousers', name: 'Navy trousers', category: 'trousers' }]

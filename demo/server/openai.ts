@@ -4,7 +4,7 @@
 export type Env = { OPENAI_API_KEY?: string, OPENAI_MODEL?: string }
 type Result = { status: number, json: unknown }
 
-const CATEGORIES = ['tee', 'shirt', 'trousers', 'shorts', 'formal', 'jacket', 'coat', 'active', 'swim']
+const CATEGORIES = ['tee', 'shirt', 'trousers', 'shorts', 'formal', 'jacket', 'coat', 'active', 'swim', 'sleep']
 const DRESS = ['casual', 'smart-casual', 'business-casual', 'business-formal', 'formal', 'active', 'beach']
 const DEFAULT_MODEL = 'gpt-4.1-mini'
 const MAX_TEXT = 1000, MAX_IMAGE = 3_000_000
@@ -76,7 +76,7 @@ function clothesMessages(image: string) {
     { role: 'system', content: [
       'You identify clothing items in a photo for a packing app. List each distinct garment that is clearly visible, at most 6. Ignore shoes, bags and accessories.',
       'Categories: tee = T-shirts, tank tops, casual tops; shirt = button-up, polo, blouse; trousers = jeans, chinos, slacks; shorts; formal = suit, dress, gown, blazer with matching trousers;',
-      'jacket = light jacket, cardigan, sweater, hoodie; coat = winter coat, parka, trench; active = sportswear; swim = swimwear. Return an empty list if no clothing is visible.',
+      'jacket = light jacket, cardigan, sweater, hoodie; coat = winter coat, parka, trench; active = sportswear; swim = swimwear; sleep = pajamas, sleepwear. Return an empty list if no clothing is visible.',
     ].join(' ') },
     { role: 'user', content: [{ type: 'image_url', image_url: { url: image, detail: 'low' } }] },
   ]
