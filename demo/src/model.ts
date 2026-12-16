@@ -20,8 +20,16 @@ export type TripEvent = { id: string, title: string, date: string, dress: DressC
 export type Place = { name: string, country?: string, admin1?: string, lat: number, lon: number }
 export type Weather = { max: number, min: number, rain: number, code: number, source: 'forecast' | 'typical' | 'sample' }
 /** weather: undefined = still loading, null = unavailable */
-export type Trip = { destination: string, place?: Place, start: string, end: string, title: string, events: TripEvent[], weather?: Weather | null }
-export type Occasion = { title: string, label: string, needs: Category[], dates: string[] }
+export type Trip = { destination: string, place?: Place, start: string, end: string, title: string, events: TripEvent[], weather?: Weather | null, notes?: string }
+export type Occasion = { title: string, label: string, needs: Category[], dates: string[], optional?: boolean }
+
+// Keep free-form text available for manual planning without sending it to city search.
+export function tripInput(text: string) {
+  const input = text.trim()
+  const city = /^[\p{L}\p{M}.'’-]+(?:[ -][\p{L}\p{M}.'’-]+){0,4}(?:, *[\p{L} .'-]+)?$/u.test(input)
+    && !/\b(i|i'm|i’m|we|my|to|for|from|on|in|with|going|trip|wedding|weekend|tomorrow|next)\b/i.test(input)
+  return city ? { destination: input } : { destination: '', notes: input }
+}
 
 export const MAX_NIGHTS = 30
 const pad = (n: number) => String(n).padStart(2, '0')
@@ -61,8 +69,8 @@ const dressNeeds = (d: DressCode, w?: Weather | null): Category[] => ({
 export const perDay: Category[] = ['tee', 'shirt', 'active']
 export const MAX_FRESH = 7
 
-/** Turns a trip into occasions and picks one owned piece per needed category, with how many of it to pack. */
-export function plan(trip: Trip, items: Item[], answers: Record<string, boolean>) {
+/** A category recommendation never creates physical items. Each packed ID represents one piece. */
+export function plan(trip: Trip, items: Item[], answers: Record<string, boolean>, packedIds: string[] = []) {
   const w = trip.weather, nights = nightsBetween(trip.start, trip.end)
   const travel = (title: string, date: string): Occasion => ({ title, label: `${dayLabel(trip, date, true)} · Casual`, needs: casualNeeds(w), dates: [date] })
   const occasions: Occasion[] = [trip.start === trip.end ? travel('Travel day', trip.start) : travel('Departure day', trip.start)]
@@ -73,15 +81,30 @@ export function plan(trip: Trip, items: Item[], answers: Record<string, boolean>
   if (trip.start !== trip.end) occasions.push(travel('Return day', trip.end))
   if (nights > 0) occasions.push({ title: 'Nights', label: `${nights === 1 ? '1 night' : `${nights} nights`} · Sleepwear`, needs: ['sleep'], dates: [] })
   if (w && w.min < 5) occasions.push({ title: 'Cold days', label: `Warm layer · ${w.min}°C`, needs: ['coat'], dates: [] })
-  else if (w && w.min < 15) occasions.push({ title: 'Cool evenings', label: `Optional layer · ${w.min}°C`, needs: ['jacket'], dates: [] })
-  const counts = new Map<Category, number>(), selections = new Map<Category, Item>()
-  for (const occasion of occasions) for (const category of occasion.needs) {
-    const days = new Set(occasions.filter(o => o.needs.includes(category)).flatMap(o => o.dates)).size
-    counts.set(category, perDay.includes(category) ? Math.min(MAX_FRESH, Math.max(1, days)) : 1)
-    const item = items.find(i => i.category === category)
-    if (item) selections.set(category, item)
-  }
-  return { occasions, counts, selections }
+  else if (w && w.min < 15) occasions.push({ title: 'Cool evenings', label: `Optional layer · ${w.min}°C`, needs: ['jacket'], dates: [], optional: true })
+
+  const needed = new Set(occasions.flatMap(o => o.needs))
+  const rows = Array.from(needed, category => {
+    const uses = occasions.filter(o => o.needs.includes(category))
+    const optional = uses.every(o => o.optional)
+    const dates = [...new Set(uses.flatMap(o => o.dates))].sort()
+    const daily = perDay.includes(category)
+    const target = daily ? Math.min(MAX_FRESH, Math.max(1, dates.length)) : 1
+    const selected = items.filter(i => i.category === category).slice(0, target)
+    const packed = selected.filter(i => packedIds.includes(i.id)).length
+    const missing = target - selected.length
+    // The first top covers the first day only. After a week, plan for laundry.
+    const covers = (o: Occasion) => daily
+      ? o.dates.every(d => dates.indexOf(d) % MAX_FRESH < selected.length)
+      : missing === 0
+    return { category, uses, optional, target, selected, packed, missing, covers, laundry: daily && dates.length > MAX_FRESH }
+  })
+  const required = rows.filter(row => !row.optional)
+  const suggestions = rows.filter(row => row.optional)
+  const pieces = rows.reduce((n, row) => n + row.selected.length, 0)
+  const missing = required.reduce((n, row) => n + row.missing, 0)
+  const target = required.reduce((n, row) => n + row.target, 0)
+  return { occasions, rows, required, suggestions, pieces, missing, target }
 }
 
 export const caseLabel = (pieces: number, formalNeeded: boolean, formalPacked: boolean) =>

@@ -4,6 +4,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "test": "node --experimental-strip-types --test tests/planner.test.mjs",
     "build": "vue-tsc --noEmit && vite build",
     "preview": "vite preview",
     "postbuild": "node scripts/offline.mjs"

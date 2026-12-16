@@ -1,60 +1,110 @@
 # ClosetIQ
 
-CS 5340 Human-Computer Interaction | Group 5 (F26_5)
+**CS 5340 Human–Computer Interaction, Group 5 (F26_5), Phase 4**
 
-## Team Members
+Alexander Li, Chao Qin, Kaushal Nair and Taniya Mary Varghese
 
-- Alexander Li
-- Chao Qin
-- Kaushal Nair
-- Taniya Mary Varghese
+ClosetIQ helps travelers check whether the clothes they own cover every event on a trip. A New York wedding guest can reuse one pair of trousers for travel and dinner, add a dress shirt for Friday, and still see that Saturday's ceremony needs a formal outfit.
 
-## Project Description
+[GitHub repository](https://github.com/Offsideplayer24/ClosetIQ) · [Download the standalone HTML](https://github.com/Offsideplayer24/ClosetIQ/raw/refs/heads/main/demo/ClosetIQ.html)
 
-ClosetIQ is a planned AI-assisted mobile application focused on travel packing and wardrobe organization. The project explores the challenges people face when deciding what to pack for different trips, such as forgetting essential items, bringing clothing that does not suit the weather, activities, or dress code, and buying items they already own.
+## Run from a fresh checkout
 
-## Phase 3 demo
+Use Git, **Node.js 24** with its bundled npm, a current browser and an internet connection for installation. The tested environment used Windows, Node 24.16.0, npm 11.13.0 and Edge. No account, API key, database, global Vite installation or environment file is needed for the core app.
 
-Download [ClosetIQ.html](https://github.com/Offsideplayer24/ClosetIQ/raw/refs/heads/main/demo/ClosetIQ.html) and open it in a browser. The mobile-first demo runs offline with a sample New York wedding itinerary, weather forecast, and photo recognition results.
+1. Check your tools. Use a new directory for the clone. If you downloaded the source ZIP, extract it and open a terminal inside its top-level directory, then run `cd demo` and continue at step 3.
 
-Try adding the rehearsal dinner to the trip. A dress shirt and the same trousers worn on travel days cover dinner, while the packing plan still flags the formal wedding outfit.
+   ```sh
+   git --version
+   node --version
+   npm --version
+   ```
 
-Next, we plan to test whether travelers understand which items they can reuse and what they still need. Later iterations can support more trip types and add AI-assisted itinerary planning and photo recognition while keeping clothing choices editable.
+2. Clone the project and enter the application directory. Run all remaining npm commands from this directory.
 
-## Using ClosetIQ for real trips
+   ```sh
+   git clone https://github.com/Offsideplayer24/ClosetIQ.git
+   cd ClosetIQ/demo
+   ```
 
-The app now plans any trip, not only the sample wedding:
+3. Install the locked dependencies and start both the frontend and the local API.
 
-- **Trip details:** describe the trip in a sentence, or fill in a form (destination, dates, events and their dress codes). Travel days are added automatically.
-- **Weather:** live forecast from [Open-Meteo](https://open-meteo.com) (free, no key). Trips more than about 16 days away use last year's weather for the same dates, labeled "typical".
-- **Packing rules:** each dress code maps to clothing categories; warm days swap trousers for shorts, cool or cold days add a jacket or coat. One owned piece covers every occasion that needs its category.
-- **Saved clothes:** the wardrobe and the current trip are saved in the browser, so a reload keeps them. Clothes stay saved for the next trip.
-- **Photos:** take or upload a photo of clothes. With AI enabled the app suggests names and categories; you can always edit them.
+   ```sh
+   npm ci
+   npm run dev
+   ```
 
-Open `ClosetIQ.html?demo` (or `http://localhost:5173/?demo`) for the original offline walkthrough: any text opens the sample wedding and nothing is saved. Use this for usability tests.
+4. Keep the terminal open. Use the URL printed by Vite, normally [http://localhost:5173/](http://localhost:5173/). Add `?demo` to that URL for the [wedding walkthrough](http://localhost:5173/?demo). Press Ctrl+C in the terminal to stop both services.
 
-### Run it locally with AI
+**Demo credentials:** none. The wedding demo uses fixed trip details, sample weather and sample photo labels. It does not save changes. The regular app supports a custom trip and saves the trip and wardrobe in the current browser. Use the same host and port to resume a saved trip.
 
-```bash
-cd demo
-npm ci
-cp .env.example .env.local   # then paste your OpenAI key into .env.local
-npm run dev                  # http://localhost:5173
+## Check the main workflow in two minutes
+
+1. Open `/?demo`. Select **Start Planning a Trip**, choose **Yes, dinner and ceremony**, then **Confirm trip**.
+2. Select **Use sample photo**, **Confirm 2 items**, then **View packing plan**. Expect **2 pieces**, **2/6 selected** and **4 missing**. The optional jacket does not count toward the six required pieces.
+3. Open **Dress shirt**, enter a name and select **I have one · Add item**. Dinner now has a shirt and trousers. The formal outfit is still missing.
+4. Inspect the trousers to see the three occasions they cover. Use the back arrow to return to the checklist. Open **T-shirt** to add a second one. Mark each shirt as packed individually.
+5. Add a formal outfit and sleepwear. The required checklist should now read **6/6 selected · 0 missing**. Selecting a garment and marking it as packed are separate actions.
+6. Choose **Start over** and **Keep trip** to check that progress survives cancellation. **Clear trip** resets the trip and leaves saved clothes intact in normal mode.
+
+For a custom trip, open `/`, enter a city such as Boston and choose **Start Planning a Trip**. Set the dates and add events. After saving, confirm the trip and use **Add manually**. Refresh the page to check persistence. If you shorten the trip past an event, choose a new date or remove the event before saving.
+
+## Test, build and preview
+
+Stop the development server or use another terminal in `demo/`.
+
+```sh
+npm test
+npm run build
+npm run preview
 ```
 
-The key stays on the server: the browser calls `/api/trip` and `/api/clothes`, and the dev server forwards them to OpenAI (`server/openai.ts`). Without a key, or in the offline HTML file, the app falls back to the form and to manual naming. Set `OPENAI_MODEL` in `.env.local` to use a different model (default `gpt-4.1-mini`).
+- `npm test` runs five Node tests covering item counts, reuse, optional and cold-weather layers, dates, laundry and input fallback.
+- `npm run build` runs Vue type checking and Vite, then creates `dist/ClosetIQ.html` with embedded scripts, styles and the sample image.
+- `npm run preview` serves the built app with the local API, normally at [http://localhost:4173/](http://localhost:4173/). Add `?demo` for the sample. Stop with Ctrl+C.
+- **Offline option:** Open [demo/ClosetIQ.html](demo/ClosetIQ.html) directly in a browser and click **Try this trip**. For the fixed demo, append `?demo` to the file URL in the address bar. A file opened directly has no local API server. To refresh the checked-in copy after a build, copy `demo/dist/ClosetIQ.html` to `demo/ClosetIQ.html` from the repository root.
 
-### Accounts (optional)
+## Project structure and dependencies
 
-Signing in saves the closet to an account, so it opens on any phone or computer. Without accounts configured, the app keeps working and saves on the device only.
+| Path under `demo/` | Role |
+| --- | --- |
+| `src/App.vue`, `src/TripForm.vue`, `src/CityCard.vue` | Vue 3 navigation, input, date validation and trip confirmation |
+| `src/Wardrobe.vue`, `src/Pack.vue`, `src/model.ts` | Garment entry, required and optional pieces, packing status and reuse |
+| `src/weather.ts`, `src/store.ts`, `src/cloud.ts` | Open-Meteo requests, browser storage and optional Supabase synchronization |
+| `vite.config.ts`, `server/openai.ts` | Local development and preview API middleware, validation and OpenAI calls |
+| `api/trip.ts`, `api/clothes.ts` | Server functions for the two POST endpoints when hosted on Vercel |
+| `supabase/schema.sql` | Optional wardrobe table and access policies |
+| `tests/planner.test.mjs`, `scripts/offline.mjs` | Regression tests and standalone build |
+| `package.json`, `package-lock.json` | Vue, Supabase JS, TypeScript, Vite, the Vue plugin and vue-tsc |
 
-1. Create a free project at [supabase.com](https://supabase.com).
-2. In the project, open **SQL Editor**, paste `demo/supabase/schema.sql`, and run it. It creates the `closet_items` table with row-level security, so each user can read and change only their own clothes.
-3. Under **Authentication → Sign In / Providers → Email**, choose whether new users must confirm their email.
-4. Copy **Project URL** and the **anon public** key from **Project Settings → API** into `demo/.env.local` as `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY`, then restart `npm run dev`. On Vercel, add the same two variables.
+The browser sends AI requests to `POST /api/trip` and `POST /api/clothes` on the same origin. Vite starts the backend middleware with the frontend. No second server command is required. The core packing rules run locally. The regular app looks up places and weather through Open-Meteo without a key. It labels historical estimates and offers a retry when weather is unavailable.
 
-Clothes already on the device move into the account at first sign-in. Signing out removes the closet and current trip from the device.
+## Optional services
 
-### Deploy
+Skip this section for the walkthrough. For optional features, create `.env.local` **once** in `demo/` by copying [.env.example](demo/.env.example). Use `Copy-Item .env.example .env.local` in PowerShell or `cp .env.example .env.local` in macOS/Linux. If the file exists, edit it directly. Restart the server after changing values.
 
-Import the repository into [Vercel](https://vercel.com) with **Root Directory** `demo` (it detects Vite), then add `OPENAI_API_KEY` under Settings → Environment Variables. The functions in `demo/api/` serve the AI endpoints.
+| Variable | Purpose |
+| --- | --- |
+| `OPENAI_API_KEY` | Server-only key for parsing descriptions and suggesting clothes from uploaded photos |
+| `OPENAI_MODEL` | Optional override for the default `gpt-4.1-mini` model |
+| `VITE_SUPABASE_URL` | Supabase project URL |
+| `VITE_SUPABASE_ANON_KEY` | Public client key for that project |
+
+**AI.** Enter a server key only if you want to use the external service. The arrow beside the trip description and photo recognition may send text or image data to OpenAI and incur charges. Without a key, the endpoints return HTTP 503 and the app offers manual entry. Never commit a private key or put one in a `VITE_` variable.
+
+**Accounts.** Create a Supabase project, run [schema.sql](demo/supabase/schema.sql) in its SQL editor, enable email/password sign-in and provide both public client settings above. Use **Sign in** to create your own test account and confirm your email if the project requires it. The first sign-in merges local clothes with the account. The wardrobe syncs across devices. The trip stays local. Signing out removes local account data and the active trip.
+
+**Hosting.** For an optional Vercel deployment, set the project root to `demo`, use the Vite build and configure any required environment values there. A static HTML upload alone cannot serve the two API functions. No hosted instance is required for assessment.
+
+## Troubleshooting
+
+| Symptom | What to check |
+| --- | --- |
+| npm cannot find `package.json` | Enter `ClosetIQ/demo`. In a ZIP, enter the extracted folder and then `demo`. |
+| PowerShell blocks npm.ps1 | Run `npm.cmd ci`, `npm.cmd test` or `npm.cmd run dev` instead. |
+| TypeScript test runner reports an unknown option | Check `node --version` and use Node 24. |
+| Port 5173 is occupied | Use the port printed by Vite, or run `npm run dev -- --port 5180`. |
+| AI or accounts are unavailable | The sample and manual entry work without setup. Check the optional variables and restart if needed. |
+| Weather is unavailable | Check connectivity and select **Retry** on the packing plan. You can still enter garments. |
+
+Packing suggestions use category and date rules. The cabin-case estimate covers selected clothing only and does not measure baggage or check airline restrictions.

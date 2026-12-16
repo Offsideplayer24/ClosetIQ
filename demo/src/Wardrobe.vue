@@ -15,7 +15,7 @@ const inTrip=(id:string)=>props.items.some(i=>i.id===id)
 function edit(i?:Item,from=false){fromPhoto.value=from;entry.value=i?{...i}:{id:uid(),name:'',category:'shirt'};view.value='edit'}
 function save(){const data={...entry.value,name:entry.value.name.trim()};if(!data.name)return
 if(fromPhoto.value){drafts.value=drafts.value.map(i=>i.id===data.id?data:i);view.value='photo';return}
-emit('update',[...props.items.filter(i=>i.id!==data.id),data]);view.value='list'}
+emit('update',inTrip(data.id)?props.items.map(i=>i.id===data.id?data:i):[...props.items,data]);view.value='list'}
 function confirm(){emit('update',[...props.items,...pending.value]);view.value='list'}
 function openSample(){photo.value=samplePhoto;photoAlt.value='A sage T-shirt and navy trousers';status.value='Sample recognition · Tap an item to edit.';view.value='photo'}
 async function upload(ev:Event){const input=ev.target as HTMLInputElement,file=input.files?.[0];input.value='';uploadError.value='';if(!file)return
