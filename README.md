@@ -1,6 +1,6 @@
 # ClosetIQ
 
-**CS 5340 Human–Computer Interaction, Group 5 (F26_5), Phase 4**
+**CS 5340 Human–Computer Interaction, Group 4 (F26_4), Phase 4**
 
 Alexander Li, Chao Qin, Kaushal Nair and Taniya Mary Varghese
 
