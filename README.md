@@ -141,6 +141,6 @@ The screenshots below are from the demo shown in the final video.
 Add Google drive link here
 
 
-## Credit/Acknowledgements
+## AI usage
 
 Add credits and acknowledgements for outside code, data sources, and AI tools here.
