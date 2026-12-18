@@ -108,3 +108,33 @@ Skip this section for the walkthrough. For optional features, create `.env.local
 | Weather is unavailable | Check connectivity and select **Retry** on the packing plan. You can still enter garments. |
 
 Packing suggestions use category and date rules. The cabin-case estimate covers selected clothing only and does not measure baggage or check airline restrictions.
+
+## Final Demo
+
+The screenshots below are from the demo shown in the final video. Screenshots will be added here.
+
+### Starting a trip
+
+<!-- Add screenshot(s) for starting a trip here. -->
+
+### Selecting Clothes
+
+<!-- Add screenshot(s) for selecting clothes here. -->
+
+### Packing Checklist
+
+<!-- Add screenshot(s) for the packing checklist here. -->
+
+### Handling Mistakes
+
+<!-- Add screenshot(s) showing how mistakes are handled here. -->
+
+### Final demo Video
+
+<!-- Add the final demo video link or embed here. -->
+
+## Credit/Acknowledgements
+
+### Credit for outside code, data and AI tools
+
+<!-- Add credits and acknowledgements for outside code, data sources, and AI tools here. -->
