@@ -1,12 +1,18 @@
 # ClosetIQ
 
-**CS 5340 Human–Computer Interaction, Group 4 (F26_4), Phase 4**
+**CS 5340 Human–Computer Interaction, Group 4 (F26_4), Final Project**
 
 Alexander Li, Chao Qin, Kaushal Nair and Taniya Mary Varghese
 
-ClosetIQ helps travelers check whether the clothes they own cover every event on a trip. A New York wedding guest can reuse one pair of trousers for travel and dinner, add a dress shirt for Friday, and still see that Saturday's ceremony needs a formal outfit.
+ClosetIQ helps travelers use clothes they own to cover every occasion on a trip. Enter the itinerary, choose garments, and check which days still need an outfit. One pair of trousers can cover several events. Two travel days need two fresh T-shirts.
+
+**[Watch the recorded demo on Google Drive (14:53)](https://drive.google.com/file/d/1RmLkyb5Y0XJQ5tey-kAwn2SSsGut5iHN/view?usp=drivesdk)** · [Repeat the Boston task](#repeat-the-boston-task) · [Screenshots](#screenshots) · [Design and evaluation](#design-and-evaluation)
 
 [GitHub repository](https://github.com/Offsideplayer24/ClosetIQ) · [Download the standalone HTML](https://github.com/Offsideplayer24/ClosetIQ/raw/refs/heads/main/demo/ClosetIQ.html)
+
+| Start a trip | Check the itinerary | Review the completed selection |
+| --- | --- | --- |
+| ![Trip description on the home screen](screenshots/Screenshot%202026-12-17%20202615.png) | ![Friday dinner and Saturday wedding in Boston](screenshots/Screenshot%202026-12-17%20202804.png) | ![Seven pieces selected, no required items missing](screenshots/Screenshot%202026-12-17%20203039.png) |
 
 ## Run from a fresh checkout
 
@@ -38,7 +44,24 @@ Use Git, **Node.js 24** with its bundled npm, a current browser and an internet 
 
 **Demo credentials:** none. The wedding demo uses fixed trip details, sample weather and sample photo labels. It does not save changes. The regular app supports a custom trip and saves the trip and wardrobe in the current browser. Use the same host and port to resume a saved trip.
 
-## Check the main workflow in two minutes
+## Repeat the Boston task
+
+**Video 04:33–09:15.** Plan a wedding weekend in Boston, cover both events with clothes you own, and check what happens if the wedding falls outside the trip. Allow about five minutes. The manual route needs no account or API key.
+
+1. Open the address printed by Vite **without** `?demo`. Use a fresh browser profile to avoid any saved trip. Enter “I'm going to a friend's wedding in Boston from Friday to Sunday” and click **Start Planning a Trip**. The text is retained as trip notes. Enter **Boston** in Destination and select Boston, Massachusetts, United States if suggestions appear.
+2. Name the trip **Wedding weekend**. Set Leave to **December 18, 2026** and Return to **December 20, 2026**. Use **Add event** twice. Set **Rehearsal dinner** to Friday, Dec 18, **Smart casual**, and **Wedding ceremony** to Saturday, Dec 19, **Formal**. Leave both attendance boxes unchecked.
+3. Click **Save trip details**. Check the city, two nights, weather and two events, then click **Confirm trip**.
+4. Choose **Add manually** and **Save item** for each of these name/category pairs. Use Trousers / Trousers, T-shirt / T-shirt, Dress shirt / Dress shirt, and Suit / Formal outfit. Select **View packing plan**.
+5. In the recording, the checklist starts at **4/7 selected · 3 missing**. The trousers cover travel and dinner. The dinner shirt and suit cover the two events. The return day still needs a fresh T-shirt.
+6. Open **T-shirt**, select **I have one · Add item**, then reopen **T-shirt**. Mark each shirt as packed and go **Back to packing plan**. Add **Sleepwear** and, if required, **Warm coat** from their checklist rows. The recorded result at **08:24** is **7/7 selected · 0 missing**. Both shirts are packed. The remaining items are selected until you mark them packed.
+7. Refresh to check that your plan persists. Use the top-left back arrow twice, then **Edit trip details**. Change Return to Dec 18. The Saturday event shows an error. Attempting to save focuses its Day field. Restore Dec 20 to correct it, or choose another valid event day.
+8. Choose **Start over** and **Keep trip** to test cancellation. Choose **Start over** again and **Clear trip** to return home. Saved clothes remain available in normal mode.
+
+**Weather can change the count.** The video shows a low of −3°C and a high of 5°C. The planner requires a warm coat below 5°C and suggests an optional light jacket from 5°C to below 15°C. At highs of 25°C or more, travel days need shorts. If weather is unavailable, try **Retry** or continue without the weather layer. Follow the required rows until **0 missing**. Use the fixed New York example below for identical results without a weather service.
+
+## Fixed New York example
+
+This separate example uses the rehearsal dinner and ceremony discussed in the design segment. It works offline with the standalone HTML. Allow about two minutes.
 
 1. Open `/?demo`. Select **Start Planning a Trip**, choose **Yes, dinner and ceremony**, then **Confirm trip**.
 2. Select **Use sample photo**, **Confirm 2 items**, then **View packing plan**. Expect **2 pieces**, **2/6 selected** and **4 missing**. The optional jacket does not count toward the six required pieces.
@@ -46,8 +69,6 @@ Use Git, **Node.js 24** with its bundled npm, a current browser and an internet 
 4. Inspect the trousers to see the three occasions they cover. Use the back arrow to return to the checklist. Open **T-shirt** to add a second one. Mark each shirt as packed individually.
 5. Add a formal outfit and sleepwear. The required checklist should now read **6/6 selected · 0 missing**. Selecting a garment and marking it as packed are separate actions.
 6. Choose **Start over** and **Keep trip** to check that progress survives cancellation. **Clear trip** resets the trip and leaves saved clothes intact in normal mode.
-
-For a custom trip, open `/`, enter a city such as Boston and choose **Start Planning a Trip**. Set the dates and add events. After saving, confirm the trip and use **Add manually**. Refresh the page to check persistence. If you shorten the trip past an event, choose a new date or remove the event before saving.
 
 ## Test, build and preview
 
@@ -90,13 +111,13 @@ Skip this section for the walkthrough. For optional features, create `.env.local
 | `VITE_SUPABASE_URL` | Supabase project URL |
 | `VITE_SUPABASE_ANON_KEY` | Public client key for that project |
 
-**AI.** Enter a server key only if you want to use the external service. The arrow beside the trip description and photo recognition may send text or image data to OpenAI and incur charges. Without a key, the endpoints return HTTP 503 and the app offers manual entry. Never commit a private key or put one in a `VITE_` variable.
+**AI.** For live recognition, create a project API key in the [OpenAI API dashboard](https://platform.openai.com/api-keys) and set `OPENAI_API_KEY` in `demo/.env.local`. The arrow beside the trip description and photo recognition may send text or image data to OpenAI and incur charges. Without a key, the endpoints return HTTP 503 and the app offers manual entry. Never commit a private key or put one in a `VITE_` variable.
 
 **Accounts.** Create a Supabase project, run [schema.sql](demo/supabase/schema.sql) in its SQL editor, enable email/password sign-in and provide both public client settings above. Use **Sign in** to create your own test account and confirm your email if the project requires it. The first sign-in merges local clothes with the account. The wardrobe syncs across devices. The trip stays local. Signing out removes local account data and the active trip.
 
 **Hosting.** For an optional Vercel deployment, set the project root to `demo`, use the Vite build and configure any required environment values there. A static HTML upload alone cannot serve the two API functions. No hosted instance is required for assessment.
 
-## Troubleshooting
+## Known limitations and troubleshooting
 
 | Symptom | What to check |
 | --- | --- |
@@ -109,44 +130,38 @@ Skip this section for the walkthrough. For optional features, create `.env.local
 
 Packing suggestions use category and date rules. The cabin-case estimate covers selected clothing only and does not measure baggage or check airline restrictions.
 
+Live photo recognition and account sync require external services and were outside the final clean-install check. The sample photo uses preset labels. The revised interface has not yet had another round of user testing on phones.
 
-## Final Demo
+## Screenshots
 
-The screenshots below are from the demo shown in the final video.
+The Boston examples below follow the task order. Weather readings can vary between runs.
 
-![Final demo screenshot 1](screenshots/Screenshot%202026-12-17%20202615.png)
+| Trip notes | Event details | Travel wardrobe |
+| --- | --- | --- |
+| ![Manual form after automatic parsing was unavailable](screenshots/Screenshot%202026-12-17%20202657.png) | ![Two events with different dress codes](screenshots/Screenshot%202026-12-17%20202743.png) | ![Four garments chosen for the wedding weekend](screenshots/Screenshot%202026-12-17%20202927.png) |
 
-![Final demo screenshot 2](screenshots/Screenshot%202026-12-17%20202657.png)
+| Initial plan | Completed selection |
+| --- | --- |
+| ![Four selected and three missing](screenshots/Screenshot%202026-12-17%20203231.png) | ![Seven selected and both T-shirts marked packed](screenshots/Screenshot%202026-12-17%20203039.png) |
 
-![Final demo screenshot 3](screenshots/Screenshot%202026-12-17%20202743.png)
+| Shortened trip | Date conflict | Reset confirmation |
+| --- | --- | --- |
+| ![Return changed to Friday](screenshots/Screenshot%202026-12-17%20203340.png) | ![Saturday ceremony requires a new date](screenshots/Screenshot%202026-12-17%20203348.png) | ![Keep trip or clear trip](screenshots/Screenshot%202026-12-17%20203400.png) |
 
-![Final demo screenshot 4](screenshots/Screenshot%202026-12-17%20202804.png)
+## Design and evaluation
 
-![Final demo screenshot 5](screenshots/Screenshot%202026-12-17%20202927.png)
-
-![Final demo screenshot 6](screenshots/Screenshot%202026-12-17%20203039.png)
-
-![Final demo screenshot 7](screenshots/Screenshot%202026-12-17%20203231.png)
-
-![Final demo screenshot 8](screenshots/Screenshot%202026-12-17%20203340.png)
-
-![Final demo screenshot 9](screenshots/Screenshot%202026-12-17%20203348.png)
-
-![Final demo screenshot 10](screenshots/Screenshot%202026-12-17%20203400.png)
-
-
-
-### Final demo Video
-
-Add Google drive link here
-
+- **Original design.** The [Phase 3 interactive prototype and source](https://github.com/Offsideplayer24/ClosetIQ/tree/51972e666baeb586d68c4a3d1ef99cae98accf97/demo) show the original four-screen flow. [Download the original HTML](https://github.com/Offsideplayer24/ClosetIQ/raw/51972e666baeb586d68c4a3d1ef99cae98accf97/demo/ClosetIQ.html) and open it locally. Choose **Try this trip** and include dinner. Add a dress shirt from the carry-on view to see the dinner check mark while the wedding outfit stays open. The current interface is implemented in [Vue components and CSS](demo/src).
+- **Research.** See the [interview questions](Reports_Eval%20Materials/ClosetIQ%20First%20round%20user%20Interview%20Template%20%28do%20not%20fill%20this%20file%2C%20create%20a%20copy%29.pdf) and [Phase 2 findings](Reports_Eval%20Materials/CS5340%20ClosetIQ%20%28F26_4%29%20Phase%202.pdf). The wedding example came from an interview about an unexpected dinner dress code.
+- **User testing.** The [session tasks, prompts and results](Reports_Eval%20Materials/ClosetIQ_Usability_Report_Module10_Discussion_1.pdf) cover planning the trip, completing the dinner outfit and reviewing the plan. Three participants tried the earlier prototype in person while thinking aloud. One completed planning independently, all three covered dinner independently, and two reviewed the plan independently. Mean SUS was 94.17/100.
+- **Changes.** The [Phase 4 evaluation report](Reports_Eval%20Materials/ClosetIQ%20Phase%204%20Report.pdf) includes the test method and findings (pp. 2–3), a Nielsen heuristic review (pp. 4–5), before-and-after comparisons (pp. 6–10) and verification (p. 11). Seven of eight inspection findings were addressed. Whether users discover the lower rows on small screens remains open.
+- **Accessibility.** The checklist combines text, symbols and color. [TripForm.vue](demo/src/TripForm.vue) associates a date error with its field and moves focus there after an invalid submission. [Pack.vue](demo/src/Pack.vue) exposes each multi-item packing toggle's pressed state and announces weather changes. These implementation checks do not establish screen-reader usability.
 
 ## AI usage
 
 | Tool | How we used it |
 | --- | --- |
 | **Claude** (Anthropic), through Claude Code | Helped write and test the Phase 4 code: trip planning, weather, the AI and account features, and the packing checklist. Also helped draft the usability-test kit, README text, before-and-after screenshots and presentation notes. |
-| **Codex** (OpenAI) | Ran the AI-assisted heuristic walkthrough of build `d266ba5` described in the Phase 4 report. |
+| **Codex** (OpenAI) | Assisted with the Phase 3 prototype, the heuristic walkthrough of build `d266ba5`, regression checks, documentation and video editing. |
 | **ChatGPT** (OpenAI) | Grouped session observations into themes and proposed severity ratings in the Module 10 usability report (Steps 6–7). The team reviewed and adjusted the results. |
 | **AI image generation** | Created the sample clothing photo, `demo/src/sample.jpg` (a T-shirt and trousers), used in demo mode. It is a placeholder, not a photo of real clothes. |
 | **OpenAI API** (`gpt-4.1-mini`) | Optional feature inside the app: reads a trip description and suggests clothing names and categories from a photo. It runs only when a key is set. |
