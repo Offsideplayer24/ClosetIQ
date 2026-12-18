@@ -109,32 +109,38 @@ Skip this section for the walkthrough. For optional features, create `.env.local
 
 Packing suggestions use category and date rules. The cabin-case estimate covers selected clothing only and does not measure baggage or check airline restrictions.
 
+
 ## Final Demo
 
-The screenshots below are from the demo shown in the final video. Screenshots will be added here.
+The screenshots below are from the demo shown in the final video.
 
-### Starting a trip
+![Final demo screenshot 1](screenshots/Screenshot%202026-12-17%20202615.png)
 
-<!-- Add screenshot(s) for starting a trip here. -->
+![Final demo screenshot 2](screenshots/Screenshot%202026-12-17%20202657.png)
 
-### Selecting Clothes
+![Final demo screenshot 3](screenshots/Screenshot%202026-12-17%20202743.png)
 
-<!-- Add screenshot(s) for selecting clothes here. -->
+![Final demo screenshot 4](screenshots/Screenshot%202026-12-17%20202804.png)
 
-### Packing Checklist
+![Final demo screenshot 5](screenshots/Screenshot%202026-12-17%20202927.png)
 
-<!-- Add screenshot(s) for the packing checklist here. -->
+![Final demo screenshot 6](screenshots/Screenshot%202026-12-17%20203039.png)
 
-### Handling Mistakes
+![Final demo screenshot 7](screenshots/Screenshot%202026-12-17%20203231.png)
 
-<!-- Add screenshot(s) showing how mistakes are handled here. -->
+![Final demo screenshot 8](screenshots/Screenshot%202026-12-17%20203340.png)
+
+![Final demo screenshot 9](screenshots/Screenshot%202026-12-17%20203348.png)
+
+![Final demo screenshot 10](screenshots/Screenshot%202026-12-17%20203400.png)
+
+
 
 ### Final demo Video
 
-<!-- Add the final demo video link or embed here. -->
+Add Google drive link here
+
 
 ## Credit/Acknowledgements
 
-### Credit for outside code, data and AI tools
-
-<!-- Add credits and acknowledgements for outside code, data sources, and AI tools here. -->
+Add credits and acknowledgements for outside code, data sources, and AI tools here.
