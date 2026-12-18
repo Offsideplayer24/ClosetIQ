@@ -143,4 +143,30 @@ Add Google drive link here
 
 ## AI usage
 
-Add credits and acknowledgements for outside code, data sources, and AI tools here.
+| Tool | How we used it |
+| --- | --- |
+| **Claude** (Anthropic), through Claude Code | Helped write and test the Phase 4 code: trip planning, weather, the AI and account features, and the packing checklist. Also helped draft the usability-test kit, README text, before-and-after screenshots and presentation notes. |
+| **Codex** (OpenAI) | Ran the AI-assisted heuristic walkthrough of build `d266ba5` described in the Phase 4 report. |
+| **ChatGPT** (OpenAI) | Grouped session observations into themes and proposed severity ratings in the Module 10 usability report (Steps 6–7). The team reviewed and adjusted the results. |
+| **AI image generation** | Created the sample clothing photo, `demo/src/sample.jpg` (a T-shirt and trousers), used in demo mode. It is a placeholder, not a photo of real clothes. |
+| **OpenAI API** (`gpt-4.1-mini`) | Optional feature inside the app: reads a trip description and suggests clothing names and categories from a photo. It runs only when a key is set. |
+
+The team reviewed, tested and edited all AI-assisted code and writing. Usability-test observations come from real sessions with participants. AI was used to organize and analyze them, not to create them.
+
+## Credits
+
+**Data and services**
+
+- Weather, historical weather and place search: [Open-Meteo](https://open-meteo.com), licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Place search uses [GeoNames](https://www.geonames.org) data (CC BY 4.0).
+- Optional accounts and cloud storage: [Supabase](https://supabase.com).
+- Optional AI features: [OpenAI API](https://platform.openai.com).
+
+**Open-source libraries** (versions are pinned in `demo/package-lock.json`)
+
+| Library | License |
+| --- | --- |
+| [Vue](https://vuejs.org) | MIT |
+| [Vite](https://vite.dev) and [@vitejs/plugin-vue](https://github.com/vitejs/vite-plugin-vue) | MIT |
+| [TypeScript](https://www.typescriptlang.org) | Apache-2.0 |
+| [vue-tsc](https://github.com/vuejs/language-tools) | MIT |
+| [@supabase/supabase-js](https://github.com/supabase/supabase-js) | MIT |
